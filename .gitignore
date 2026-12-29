@@ -1,0 +1,13 @@
+node_modules/
+prototype-local/
+.env*
+*.pem
+*.key
+*.log
+*.zip
+!ChatGPT-Batch.zip
+downloads/
+exports/
+playwright-report/
+test-results/
+.DS_Store

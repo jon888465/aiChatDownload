@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "version": "1.1.0",
+  "name": "拾語 ｜ ChatGPT 批次下載",
+  "description": "從已登入的 ChatGPT 分頁選取歷史對話，封存為 Markdown ZIP。",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_title": "批次下載 ChatGPT 歷史對話" },
+  "background": { "service_worker": "worker.js" },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+Y" } }
+  },
+  "content_scripts": [
+    { "matches": ["https://chatgpt.com/*"], "js": ["current.js"] }
+  ]
+}

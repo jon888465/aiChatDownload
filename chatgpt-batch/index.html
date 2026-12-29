@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><title>拾語 ｜ ChatGPT 批次下載</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <strong>❖　拾語</strong>　 /　 ChatGPT 批次下載 <small>●　本機封存</small>
+  </header>
+  <main>
+    <section>
+      <h2>歷史對話</h2>
+      <p>
+        請保持已登入的 chatgpt.com 分頁與本頁開啟。每篇對話都會存成獨立 Markdown
+        檔。
+      </p>
+      <button id="load">重新載入清單</button>
+      <h2 id="count">已選 0 篇</h2>
+      <button id="batch">下載 ZIP</button>
+      <button id="stop" disabled>停止</button>
+      <progress id="progress" max="1" value="0"></progress>
+      <p id="status" role="status"></p>
+      <button id="retry" hidden>重試失敗項目</button>
+      <p id="errors"></p>
+    </section>
+    <article>
+      <h2>選擇要保存的對話</h2>
+      <div class="tools">
+        <select id="field" aria-label="篩選依據">
+          <option value="update_time">最後更新日期</option>
+          <option value="create_time">建立日期</option>
+        </select>
+        起 <input aria-label="起日" id="start" type="date" /> 迄
+        <input aria-label="迄日" id="end" type="date" /><br />
+        <input
+          type="search"
+          id="query"
+          placeholder="搜尋標題"
+          aria-label="搜尋標題"
+        />
+        <button id="all">全選</button> <button id="none">取消全選</button>
+      </div>
+      <div id="rows"></div>
+    </article>
+  </main>
+  <script src="app.js"></script>
+</html>

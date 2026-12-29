@@ -1,0 +1,21 @@
+{
+  "name": "aichatdownload",
+  "version": "1.1.0",
+  "private": true,
+  "description": "拾語 ｜ ChatGPT 批次下載",
+  "scripts": {
+    "build": "npm run build:batch",
+    "test": "npm run test:batch",
+    "build:batch": "esbuild batch.js --bundle --minify --outfile=chatgpt-batch/app.js && esbuild current.js --bundle --minify --outfile=chatgpt-batch/current.js",
+    "test:batch": "npm run build:batch && xvfb-run -a node batch-test.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  },
+  "type": "commonjs"
+}

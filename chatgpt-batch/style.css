@@ -1,0 +1,150 @@
+body {
+  margin: 0;
+  background: #f4f5ef;
+  color: #193b36;
+  font: 15px/1.7 system-ui;
+}
+header {
+  padding: 22px 6%;
+  border-bottom: 1px solid #d4ded7;
+  background: white;
+}
+strong {
+  font-size: 22px;
+}
+small {
+  float: right;
+  color: #197562;
+}
+main {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 34px;
+  margin: 32px auto;
+  max-width: 1180px;
+  padding: 0 4%;
+}
+section,
+article {
+  min-width: 0;
+}
+article {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+}
+h2 {
+  font-size: 17px;
+  margin: 22px 0 8px;
+}
+input:not([type="checkbox"]),
+button,
+select {
+  border-radius: 9px;
+  background: white;
+  border: 1px solid #ccd8ce;
+  padding: 10px;
+  font: inherit;
+  margin: 4px 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+button,
+summary,
+select,
+label {
+  cursor: pointer;
+}
+#download,
+#batch {
+  background: #12665b;
+  color: white;
+}
+button:hover {
+  box-shadow: 0 0 0 2px #8bcdbc;
+}
+#title {
+  font-size: 24px;
+  width: 100%;
+  font-weight: bold;
+  border: none;
+}
+details,
+label {
+  display: block;
+  border-top: 1px solid #dae3da;
+  margin-top: 16px;
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+}
+summary {
+  font-weight: bold;
+}
+pre,
+p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+img {
+  max-width: 100%;
+  max-height: 360px;
+}
+input {
+  accent-color: #12665b;
+}
+.tools {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 10px 0;
+}
+#links,
+#list {
+  max-height: 260px;
+  overflow: auto;
+}
+#status {
+  color: #875213;
+}
+@media (max-width: 800px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+progress {
+  display: block;
+  width: 100%;
+  margin-top: 22px;
+  accent-color: #12665b;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#errors {
+  color: #a23c24;
+}
+#rows small {
+  display: block;
+  float: none;
+  margin-left: 24px;
+}
+section {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 96vh;
+  overflow: auto;
+}
+#rows label {
+  margin: 0;
+  padding: 13px 0;
+}
+#rows label:hover {
+  background: #eef6ef;
+}
+@media (max-width: 800px) {
+  section {
+    position: static;
+  }
+}
