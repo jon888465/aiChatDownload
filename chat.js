@@ -56,6 +56,77 @@ export async function request(kind, value) {
         })),
       };
     }
+    // Fetch only ChatGPT assets, never arbitrary URLs found in message text.
+    let budget = 12 * 1024 * 1024,
+      imageCount = 0;
+    const images = new Map();
+    async function image(part) {
+      const ptr = String(part.asset_pointer || part.id || "");
+      const id = ptr.replace(/^(file-service|sediment):\/\//, "");
+      if (images.has(id)) {
+        const prev = images.get(id);
+        const size = Math.ceil(prev.length * 0.75);
+        if (size > budget) return "[媒體附件]";
+        budget -= size;
+        return prev;
+      }
+      if (!budget || imageCount++ >= 24) return "[媒體附件]";
+      try {
+        let src =
+          part.image_url?.url ||
+          part.image_url ||
+          part.download_url ||
+          part.url;
+        if (!src && /^file[-_][\w-]+$/.test(id)) {
+          const meta = await get(
+            "/backend-api/files/" + encodeURIComponent(id) + "/download",
+            { Authorization: "Bearer " + globalThis.shiyuAuth.accessToken },
+          ).catch(() => ({}));
+          src = meta.download_url;
+        }
+        if (!src && id)
+          src = Array.from(document.images).find(
+            (el) =>
+              new URL(el.src, location.href).searchParams.get("id") === id,
+          )?.src;
+        if (!src) return "[媒體附件]";
+        const url = new URL(src, location.origin);
+        if (!(
+          /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(src) ||
+          (url.protocol === "https:" &&
+            ((url.origin === location.origin &&
+              /^\/(?:backend-api\/files\/|backend-api\/estuary\/content|files\/)/.test(
+                url.pathname,
+              )) ||
+              url.hostname.endsWith(".oaiusercontent.com")))
+        ))
+          return "[媒體附件]";
+        const r = await fetch(url, {
+          redirect: "error",
+          credentials: "same-origin",
+          signal: AbortSignal.timeout(12000),
+        });
+        const type = r.headers.get("content-type")?.split(";")[0];
+        if (!r.ok || !/^image\/(png|jpeg|webp|gif)$/.test(type)) throw Error();
+        const chunks = [];
+        for await (const chunk of r.body) {
+          if (chunk.length > budget) throw Error();
+          budget -= chunk.length;
+          chunks.push(chunk);
+        }
+        const uri = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(new Blob(chunks, { type }));
+        });
+        const result = "![圖片](" + uri + ")";
+        if (id) images.set(id, result);
+        return result;
+      } catch {
+        return "[媒體附件]";
+      }
+    }
     const messages = [],
       seen = new Set();
     let id = data.current_node;
@@ -74,23 +145,45 @@ export async function request(kind, value) {
         const parts = Array.isArray(content.parts)
           ? content.parts
           : [content.text || content.result || content.summary];
-        const text = parts
-          .map((p) =>
-            typeof p === "string"
-              ? p
-              : p?.text || (p?.asset_pointer && "[媒體附件]") || "",
+        const text = [];
+        for (const p of parts) {
+          if (typeof p === "string") {
+            if (content.content_type === "code") {
+              let width = 3;
+              for (const m of p.matchAll(/`+/g))
+                width = Math.max(width, m[0].length + 1);
+              const fence = String.fromCharCode(96).repeat(width);
+              text.push(
+                fence + (content.language || "") + "\n" + p + "\n" + fence,
+              );
+            } else text.push(p);
+          } else if (
+            p?.asset_pointer ||
+            p?.image_url ||
+            p?.content_type === "image_asset_pointer"
           )
-          .filter(Boolean);
-        for (const a of m.metadata?.attachments || [])
+            text.push(await image(p));
+          else if (p?.text) text.push(p.text);
+        }
+        for (const a of m.metadata?.attachments || []) {
           text.push("[附件] " + a.name);
+          if (a.mime_type?.startsWith("image/") && !images.has(a.id))
+            text.push(await image(a));
+        }
         for (const r of m.metadata?.content_references || [])
           if (r.url) text.push(r.url);
-        if (text.length) messages.push({ role, text: text.join("\n\n") });
+        if (text.length)
+          messages.push({ role, time: m.create_time, text: text.join("\n\n") });
       }
       id = node.parent;
     }
     if (!messages.length) throw Error("沒有可匯出的內容");
-    return { title: data.title, messages: messages.reverse() };
+    return {
+      title: data.title,
+      create: data.create_time,
+      update: data.update_time,
+      messages: messages.reverse(),
+    };
   } catch (e) {
     return { error: e.message };
   }
@@ -107,6 +200,13 @@ export function file(d, data) {
     "\n\nhttps://chatgpt.com/c/" +
     d.id +
     "\n\n" +
+    "<!-- shiyu-v2 " +
+    JSON.stringify({
+      create: data.create ?? d.create_time,
+      update: data.update ?? d.update_time,
+      parts: data.messages.map((m) => [m.role, m.text.length, m.time ?? null]),
+    }) +
+    " -->\n\n" +
     data.messages
       .map((m) => "## " + roles[m.role] + "\n\n" + m.text)
       .join("\n\n") +

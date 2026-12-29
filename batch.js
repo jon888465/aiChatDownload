@@ -1,3 +1,4 @@
+import { archiveDownload } from "./library";
 import { request, file } from "./chat";
 import { zipSync } from "fflate";
 const $ = (id) => document.getElementById(id),
@@ -174,6 +175,7 @@ async function download(ids, retrying = false) {
   if (retrying) for (const id of ids) failed.delete(id);
   else failed.clear();
   const files = {};
+  let indexError = false;
   $("errors").textContent = "";
   $("progress").max = ids.length;
   $("progress").value = 0;
@@ -196,6 +198,11 @@ async function download(ids, retrying = false) {
     try {
       const [name, bytes] = file(d, await api("detail", id));
       files[name] = bytes;
+      try {
+        await archiveDownload(name, new TextDecoder().decode(bytes));
+      } catch {
+        indexError = true;
+      }
     } catch (e) {
       failed.set(id, e.message);
       if (/HTTP (429|401|403)/.test(e.message)) stopped = true;
@@ -215,7 +222,8 @@ async function download(ids, retrying = false) {
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   }
   status(
-    "已打包 " +
+    (indexError ? "部分對話未能加入本機索引。" : "") +
+      "已打包 " +
       n +
       " 篇，未完成 " +
       failed.size +

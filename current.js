@@ -32,6 +32,14 @@ button.onclick = async (event) => {
     );
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    const ok = await chrome.runtime
+      .sendMessage({
+        type: "download",
+        name: link.download,
+        raw: new TextDecoder().decode(bytes),
+      })
+      .catch(() => false);
+    if (!ok) throw Error("已下載，本機索引未更新");
     button.textContent = label;
   } catch (e) {
     button.textContent = e.message;

@@ -148,3 +148,11 @@ section {
     position: static;
   }
 }
+header a {
+  float: right;
+  background: #12665b;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+}

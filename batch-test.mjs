@@ -8,7 +8,10 @@ const ctx = await chromium.launchPersistentContext("", {
 });
 try {
   const p = ctx.pages()[0];
-  let attempts = 0;
+  let attempts = 0,
+    lastZip;
+  const png =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
   const offsets = [];
   await ctx.route("https://chatgpt.com/**", (r) => {
     const url = new URL(r.request().url());
@@ -23,21 +26,19 @@ try {
       return r.fulfill({
         json: {
           total: 5,
-          items: [1, 2, 3, 4, 5]
-            .slice(offset, offset + 2)
-            .map((i) => ({
-              id: String(i),
-              title: "同名/測試",
-              update_time: [
-                "2026-01-01T15:59:59.999Z",
-                "2026-01-01T16:00:00Z",
-                "2026-01-04T16:00:00Z",
-                "2026-01-03T15:59:59.999Z",
-                "2026-01-03T16:00:00Z",
-              ][i - 1],
-              create_time:
-                i === 5 ? "2026-01-02T00:00:00Z" : "2025-12-01T00:00:00Z",
-            })),
+          items: [1, 2, 3, 4, 5].slice(offset, offset + 2).map((i) => ({
+            id: String(i),
+            title: "同名/測試",
+            update_time: [
+              "2026-01-01T15:59:59.999Z",
+              "2026-01-01T16:00:00Z",
+              "2026-01-04T16:00:00Z",
+              "2026-01-03T15:59:59.999Z",
+              "2026-01-03T16:00:00Z",
+            ][i - 1],
+            create_time:
+              i === 5 ? "2026-01-02T00:00:00Z" : "2025-12-01T00:00:00Z",
+          })),
         },
       });
     }
@@ -51,7 +52,12 @@ try {
         parent,
         message: {
           author: { role: i % 2 ? "assistant" : "user" },
-          content: { parts: ["第" + i + "則 " + "長內容".repeat(50)] },
+          content: {
+            parts: [
+              "第" + i + "則 " + "長內容".repeat(50),
+              ...(i === 0 ? [{ image_url: png }] : []),
+            ],
+          },
         },
       };
       parent = key;
@@ -101,7 +107,8 @@ x.XFlush(d)
   async function zip(selector) {
     const pending = ui.waitForEvent("download");
     await ui.click(selector);
-    const files = unzipSync(fs.readFileSync(await (await pending).path()));
+    lastZip = fs.readFileSync(await (await pending).path());
+    const files = unzipSync(lastZip);
     console.log(await ui.innerText("#status"), Object.keys(files));
     return files;
   }
@@ -111,8 +118,35 @@ x.XFlush(d)
   assert.equal(md.match(/^## /gm).length, 1600);
   assert.ok(md.includes("第1599則") && !md.includes("fixture-only"));
   assert.match(await ui.innerText("#errors"), /500/);
+  assert.ok(md.includes(png));
+  const pendingViewer = ctx.waitForEvent("page");
+  await ui.locator('a[href="viewer.html"]').click();
+  const view = await pendingViewer;
+  await view.setInputFiles("#files", {
+    name: "download.zip",
+    mimeType: "application/zip",
+    buffer: lastZip,
+  });
+  await view.waitForSelector("#thread img");
+  assert.match(await view.innerText("#stats"), /2 篇對話/);
+  await view.fill("#search", "第1599則");
+  await view.locator("nav mark").click();
+  assert.match(await view.innerText(".target"), /第1599則/);
+  await view.click("summary");
+  await view.check("#persist");
+  await view.waitForFunction(
+    () => !document.getElementById("persist").disabled,
+  );
+  await ui.bringToFront();
   assert.deepEqual(Object.keys(await zip("#retry")), ["00003-同名_測試.md"]);
   assert.equal(await ui.innerText("#errors"), "");
+  await view.waitForFunction(() =>
+    document.getElementById("stats").textContent.startsWith("3 篇"),
+  );
+  await view.close();
+  console.log(
+    "PASS actual batch ZIP with image, long-message location and automatic indexing",
+  );
 
   async function single(page, id) {
     await page.bringToFront();

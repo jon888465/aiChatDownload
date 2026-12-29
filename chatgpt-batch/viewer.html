@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; worker-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>拾語 ｜ 唯讀檢視器</title>
+    <link rel="stylesheet" href="katex.min.css" />
+    <link rel="stylesheet" href="highlight.css" />
+    <link rel="stylesheet" href="viewer.css" />
+  </head>
+  <body>
+    <header>
+      <strong>❖　拾語</strong><span>唯讀檢視器</span>
+      <button id="open">匯入 Markdown / ZIP</button
+      ><button id="folder">匯入資料夾</button>
+      <input
+        hidden
+        type="file"
+        id="files"
+        accept=".md,.markdown,.zip"
+        multiple
+      /><input hidden id="directory" type="file" multiple webkitdirectory />
+      <details>
+        <summary>本機保存與更新</summary>
+        <p>
+          預設僅限本分頁。勾選後，會在此瀏覽器的擴充功能資料庫保存未加密的對話、圖片與搜尋資料，並自動收錄往後透過拾語下載的對話。
+        </p>
+        <label
+          ><input type="checkbox" id="persist" />同意保存及自動收錄新下載</label
+        >
+        <p>
+          更新其他下載請重新匯入資料夾，讀取範圍包含所有子資料夾內的 Markdown 與
+          ZIP。內容相同只留一份，內容變動保留兩版。取消勾選會移除持久保存，保留本頁工作內容。
+        </p>
+        <button id="clear">清除所有本機對話與索引</button>
+      </details>
+    </header>
+    <div id="notice" role="status">離線閱讀 ・ 不會自動開啟外部連結</div>
+    <main>
+      <aside>
+        <input
+          id="search"
+          type="search"
+          placeholder="搜尋所有對話與程式碼"
+          aria-label="全文搜尋"
+        />
+        <div class="filters">
+          <select id="field" aria-label="日期依據">
+            <option value="update">最後更新日</option>
+            <option value="create">建立日</option>
+            <option value="time">訊息時間</option></select
+          ><button id="reset">清除篩選</button>
+        </div>
+        <div class="filters">
+          <label>起日<input id="from" type="date" /></label
+          ><label>迄日<input id="to" type="date" /></label>
+        </div>
+        <div id="stats" aria-live="polite"></div>
+        <nav id="list"></nav>
+      </aside>
+      <section>
+        <div class="heading">
+          <h1 id="title">開啟你的對話</h1>
+          <button hidden id="raw">檢視原文</button>
+        </div>
+        <div id="thread">
+          <div class="empty">
+            <b>在這裡接著讀</b>
+            <p>
+              選擇單篇 Markdown、批次
+              ZIP，或含有下載紀錄的資料夾。匯入後可以直接搜尋所有對話。
+            </p>
+            <p>內容僅供閱讀，原始檔案不會被更改。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="viewer.js"></script>
+  </body>
+</html>

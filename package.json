@@ -1,16 +1,26 @@
 {
   "name": "aichatdownload",
-  "version": "1.1.0",
+  "version": "1.2.2",
   "private": true,
   "description": "拾語 ｜ ChatGPT 批次下載",
   "scripts": {
     "build": "npm run build:batch",
-    "test": "npm run test:batch",
-    "build:batch": "esbuild batch.js --bundle --minify --outfile=chatgpt-batch/app.js && esbuild current.js --bundle --minify --outfile=chatgpt-batch/current.js",
-    "test:batch": "npm run build:batch && xvfb-run -a node batch-test.mjs"
+    "test": "npm run test:batch && node viewer-test.mjs && node playground-test.mjs",
+    "build:batch": "esbuild batch.js --bundle --minify --outfile=chatgpt-batch/app.js && esbuild current.js --bundle --minify --outfile=chatgpt-batch/current.js && node build-viewer.mjs",
+    "test:batch": "npm run build:batch && xvfb-run -a node batch-test.mjs",
+    "test:viewer": "npm run build && node viewer-test.mjs",
+    "pack:extension": "npm run build && node pack.mjs",
+    "test:playground": "node build-viewer.mjs && node playground-test.mjs"
   },
   "dependencies": {
-    "fflate": "^0.8.4"
+    "acorn": "^8.19.2",
+    "acorn-jsx": "^5.3.2",
+    "dompurify": "^3.5.2",
+    "fflate": "^0.8.4",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.4",
+    "marked": "^18.4.5",
+    "mermaid": "^13.0.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
